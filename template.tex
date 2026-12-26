@@ -1,66 +1,137 @@
-\documentclass[paper=a4, fontsize=12pt]{scrartcl}
+% A modern, general-purpose article template.
+%
+% Build with pdfLaTeX (LuaLaTeX and XeLaTeX also work):
+%   latexmk -pdf template.tex
+%
+% The document class is KOMA-Script's scrartcl, so page layout and
+% headings are configured with KOMA-Script options and commands rather
+% than packages that conflict with it (geometry, sectsty, fancyhdr).
+\documentclass[
+  paper=a4,
+  fontsize=12pt,
+  parskip=half,          % space between paragraphs, no indentation
+  numbers=noenddot,      % section numbers without a trailing dot
+]{scrartcl}
+
+% --- Encoding, language and fonts -------------------------------------
+% Modern LaTeX defaults to UTF-8 input, so inputenc is not needed.
 \usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-%\usepackage[english]{babel}															% English language/hyphenation
+\usepackage{lmodern}
+\usepackage[english]{babel}
 \usepackage[protrusion=true,expansion=true]{microtype}
-\usepackage{amsmath,amsfonts,amsthm} % Math packages
-\usepackage[pdftex]{graphicx}
-\usepackage{url}
-\usepackage{float}
-\usepackage{listings}
-\usepackage{color}
-\usepackage[notbib]{tocbibind}
-%%% Custom sectioning
-\usepackage{sectsty}
-\allsectionsfont{\centering \normalfont\scshape}
-%%% Custom headers/footers (fancyhdr package)
-\usepackage{fancyhdr}
-\pagestyle{fancyplain}
-\fancyhead{}											% No page header
-\fancyfoot[L]{}											% Empty
-\fancyfoot[C]{ Footer Text }											% Empty
-\fancyfoot[R]{\thepage}									% Pagenumbering
-\renewcommand{\headrulewidth}{0pt}			% Remove header underlines
-\renewcommand{\footrulewidth}{0pt}				% Remove footer underlines
-\setlength{\headheight}{13.6pt}
-%%% Equation and float numbering
-\numberwithin{equation}{section}		% Equationnumbering: section.eq#
-\numberwithin{figure}{section}			% Figurenumbering: section.fig#
-\numberwithin{table}{section}				% Tablenumbering: section.tab#
+
+% --- Mathematics -------------------------------------------------------
+\usepackage{amsmath,amsfonts,amsthm}
 \usepackage{mathtools}
 \DeclarePairedDelimiter\ceil{\lceil}{\rceil}
 \DeclarePairedDelimiter\floor{\lfloor}{\rfloor}
-%%% Maketitle metadata
-\newcommand{\horrule}[1]{\rule{\linewidth}{#1}} 	% Horizontal rule
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+
+% --- Graphics, colour and tables --------------------------------------
+% graphicx detects the output driver automatically; do not pass [pdftex].
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}    % \toprule, \midrule, \bottomrule
+\usepackage{caption}
+\usepackage{float}       % [H] float placement when really needed
+
+% --- Lists and code ----------------------------------------------------
+\usepackage{enumitem}
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{teal},
+  showstringspaces=false,
+}
+
+% --- Headings and page footer (KOMA-Script native) ---------------------
+\addtokomafont{disposition}{\rmfamily\scshape}
+\addtokomafont{section}{\centering}
+\addtokomafont{subsection}{\centering}
+\usepackage[headsepline=0pt,footsepline=0pt]{scrlayer-scrpage}
+\clearpairofpagestyles
+\cfoot{Footer Text}
+\ofoot{\pagemark}
+\setlength{\headheight}{13.6pt}
+
+% --- Links and cross-references ---------------------------------------
+% hyperref goes last (cleveref after hyperref).
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=teal,
+  urlcolor=blue,
+  pdftitle={Some Title},
+  pdfauthor={Authors Name Here},
+]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% --- Title -------------------------------------------------------------
+\newcommand{\horrule}[1]{\rule{\linewidth}{#1}}
 \title{
-		%\vspace{-1in}
-		\usefont{OT1}{bch}{b}{n}
-		\normalfont \normalsize \textsc{ Name Here } \\ [25pt]
-		\horrule{0.5pt} \\[0.4cm]
-		\huge Some Title \\
-		\horrule{2pt} \\[0.5cm]
+  \normalfont\normalsize\textsc{Name Here} \\[25pt]
+  \horrule{0.5pt} \\[0.4cm]
+  \huge Some Title \\
+  \horrule{2pt} \\[0.5cm]
 }
-\author{
-		\normalfont 								\normalsize
-        Authors Name Here1\\[-3pt]		\normalsize
-        \newline
-        \today\\[-3pt]
-}
-\date{}
+\author{\normalfont\normalsize Authors Name Here}
+\date{\today}
+
 \setcounter{tocdepth}{4}
 \setcounter{secnumdepth}{4}
-%%% Begin document
+
 \begin{document}
+
 \maketitle
+
+\begin{abstract}
+  A short summary of the document goes here.
+\end{abstract}
 
 \newpage
 \tableofcontents
 \newpage
+
 \section{Section One}
+\label{sec:section-one}
+
+Write the introduction here. Cross-references such as
+\cref{sec:section-two} and \cref{eq:example} are generated
+automatically and stay correct when sections move.
+
 \subsection{Section Two}
+\label{sec:section-two}
+
+An example equation, numbered within its section:
+\begin{equation}
+  \label{eq:example}
+  \ceil{x} + \floor{x} = 2x \quad \text{for integer } x.
+\end{equation}
 
 \subsubsection{Section Three}
 
+An example table using booktabs rules instead of vertical lines:
 
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Item & Quantity & Price \\
+    \midrule
+    Apples  & 4 & 2.00 \\
+    Oranges & 6 & 3.00 \\
+    \bottomrule
+  \end{tabular}
+  \caption{An example table.}
+  \label{tab:example}
+\end{table}
 
 \end{document}
